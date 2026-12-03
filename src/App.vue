@@ -1,11 +1,13 @@
 <template>
-  <div class="background">
+  <div class="index">
     <StarField />
+    <HomePage />
   </div>
 </template>
 
 <script setup>
 import StarField from './components/StarField.vue'
+import HomePage from './components/HomePage.vue'
 </script>
 
 
