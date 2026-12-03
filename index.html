@@ -7,8 +7,41 @@
     <title>Tandyr</title>
   </head>
   <body>
+    <!-- 加载面板 -->
+    <div id="splash">
+      <div class="spinner"></div>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
+
+  <style>
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #08080c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity .5s ease;
+    }
+    #splash.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 2px solid rgba(255, 255, 255, .15);
+      border-top-color: #8ac4ff;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+  </style>
   
 </html>

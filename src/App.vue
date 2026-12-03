@@ -8,21 +8,24 @@
 <script setup>
 import StarField from './components/StarField.vue'
 import HomePage from './components/HomePage.vue'
+
+
+// 首屏加载面板动画
+import { onMounted } from 'vue'
+
+const MIN_SHOW = 800   // 至少展示 800ms，按需调
+
+onMounted(async () => {
+  const splash = document.getElementById('splash')
+  if (!splash) return
+
+  await new Promise(r => setTimeout(r, MIN_SHOW))
+
+  splash.classList.add('hide')
+  setTimeout(() => splash.remove(), 500)
+})
 </script>
 
 
 <style scoped lang="less">
-  // 毛玻璃效果复用
-  .glass-mixin() {
-    /* 半透底色 */
-    background: rgba(255, 255, 255, 0.08);
-    /* 毛玻璃模糊 */
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px); /* Safari兼容 */
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 16px;
-    box-shadow: 0 16px 32px rgba(0,0,0,0.4);
-    color: #fff;
-    transition: all 0.3s ease;
-  }
 </style>
