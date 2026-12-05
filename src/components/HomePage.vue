@@ -1,7 +1,11 @@
 <template>
   <div class="background">
-    <div class="glass-card glass">
+    <div class="glass-card">
       <span>首页内容</span>
+      <br>
+      <span>内容测试，网页内容</span>
+      <br>
+      <span>Lorem ipsum dolor</span>
     </div>
   </div>
 </template>
@@ -11,7 +15,7 @@
 </script>
 
 <style scoped lang="less">
-  @import '../assets/css/glass.css';
+  @import '../assets/css/glass.less';
 
   // 毛玻璃效果复用
   .glass-mixin() {
@@ -29,6 +33,8 @@
     transition: all 0.3s ease;
   }
 
+
+
   .background {
     position: relative;
     height: 100vh;
@@ -40,8 +46,9 @@
   }
 
   .glass-card {
-    
-    display: flex;
+
+    display: relative;
+    // 居中
     justify-content: center;
     align-items: center;
 
@@ -50,9 +57,12 @@
     font-size: 24px;
     font-weight: bold;
 
-    height: 100px;
-    width: 250px;
     position: relative;
 
+    .glass(400px, 600px, 60px);
+
+    span {
+      background: rgba(255, 69, 69, 0.15);
+    };
   }
 </style>

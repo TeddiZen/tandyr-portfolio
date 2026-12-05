@@ -141,7 +141,16 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   display: block;
-  background: #260080;
+  background:
+    linear-gradient(
+      210deg,
+      rgba(210, 195, 255, 0.14) 0%,
+      rgba(170, 155, 220, 0.05) 18%,
+      transparent 24%
+    ),
+    #000000;
+
+
   pointer-events: none;
   z-index: -1;
 }
