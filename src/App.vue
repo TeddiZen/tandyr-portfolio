@@ -1,13 +1,14 @@
 <template>
   <div class="index">
     <StarField />
-    <HomePage />
+    <NavBar />
+    <router-view />
   </div>
 </template>
 
 <script setup>
 import StarField from './components/StarField.vue'
-import HomePage from './components/HomePage.vue'
+import NavBar from './components/NavBar.vue'
 
 
 // 首屏加载面板动画

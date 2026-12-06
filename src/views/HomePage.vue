@@ -90,18 +90,18 @@
 
         <!-- 跳转（小玻璃卡片） -->
         <div class="links">
-          <a class="link" href="#/projects">
+          <router-link class="link" to="/projects">
             <span class="link-icon">📦</span>
             <span class="link-label">项目展示</span>
-          </a>
-          <a class="link" href="#/blog">
+          </router-link>
+          <router-link class="link" to="/blog">
             <span class="link-icon">✍️</span>
             <span class="link-label">博客</span>
-          </a>
-          <a class="link" href="#/about">
+          </router-link>
+          <router-link class="link" to="/about">
             <span class="link-icon">👤</span>
             <span class="link-label">关于我</span>
-          </a>
+          </router-link>
         </div>
 
         <!-- 随机一言（玻璃卡片） -->
@@ -186,7 +186,7 @@ function nextQuote() {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 24px;
+  padding: 88px 24px 24px; /* 顶部让出导航栏 */
 }
 
 .hero {
@@ -231,10 +231,6 @@ function nextQuote() {
     width: 120px;
     height: 120px;
   }
-
-  &:hover {
-    transform: scale(1.03);
-  }
 }
 
 .nickname {
@@ -273,12 +269,6 @@ function nextQuote() {
   svg {
     width: 22px;
     height: 22px;
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    transform: translateY(-2px);
   }
 }
 
@@ -400,11 +390,6 @@ function nextQuote() {
     letter-spacing: 1px;
     color: rgba(255, 255, 255, 0.9);
   }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.12);
-    transform: translateY(-2px);
-  }
 }
 
 /* ===== 随机一言（玻璃卡片） ===== */
@@ -432,14 +417,14 @@ function nextQuote() {
     color: rgba(255, 255, 255, 0.5);
     letter-spacing: 1px;
   }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.12);
-  }
 }
 
 /* ===== 响应式：手机端上下堆叠（上：个人信息，下：网站信息） ===== */
 @media (max-width: 980px) {
+  .background {
+    align-items: flex-start; /* 手机端堆叠变高，顶部对齐，避免溢出被导航栏遮挡 */
+  }
+
   .hero {
     flex-direction: column;
     align-items: center;
@@ -449,6 +434,12 @@ function nextQuote() {
 
   .col {
     width: min(92vw, 420px);
+  }
+
+  /* 首屏：个人信息列占满一屏并垂直居中，让头像处于显眼的偏中位置 */
+  .hero .col:first-child {
+    min-height: calc(100vh - 112px);
+    justify-content: center;
   }
 
   .avatar {
