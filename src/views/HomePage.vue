@@ -73,20 +73,7 @@
         </div>
 
         <!-- 日历（玻璃卡片，信息展示） -->
-        <div class="calendar">
-          <div class="cal-title">{{ calendar.y }} 年 {{ calendar.m + 1 }} 月</div>
-          <div class="cal-weekdays">
-            <span v-for="w in WEEKDAYS" :key="w" class="cal-wd">{{ w }}</span>
-          </div>
-          <div class="cal-grid">
-            <span
-              v-for="(d, i) in calendar.cells"
-              :key="i"
-              class="cal-cell"
-              :class="{ today: d === calendar.today }"
-            >{{ d }}</span>
-          </div>
-        </div>
+        <CalendarCard />
 
         <!-- 跳转（小玻璃卡片） -->
         <div class="links">
@@ -116,6 +103,7 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import CalendarCard from '../components/CalendarCard.vue'
 
 // ===== 实时时钟 =====
 const time = ref('')
@@ -141,21 +129,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   clearInterval(timer)
 })
-
-// ===== 日历 =====
-const WEEKDAYS = ['一', '二', '三', '四', '五', '六', '日']
-const calendar = (() => {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = now.getMonth()
-  const today = now.getDate()
-  const lead = (new Date(y, m, 1).getDay() + 6) % 7 // 周一起始的前导空格
-  const days = new Date(y, m + 1, 0).getDate()
-  const cells = []
-  for (let i = 0; i < lead; i++) cells.push(null)
-  for (let d = 1; d <= days; d++) cells.push(d)
-  return { y, m, today, cells }
-})()
 
 // ===== 随机一言 =====
 const quotes = [
@@ -304,60 +277,6 @@ function nextQuote() {
 }
 
 /* ===== 日历（玻璃卡片，信息展示） ===== */
-.calendar {
-  .glass(20px);
-  width: 100%;
-  padding: 22px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  border-color: rgba(255, 255, 255, 0.12);
-
-  .cal-title {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: 2px;
-    color: #fff;
-    text-align: center;
-  }
-
-  .cal-weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-
-    .cal-wd {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.5);
-      text-align: center;
-    }
-  }
-
-  .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
-
-    .cal-cell {
-      height: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.85);
-      border-radius: 8px;
-      font-variant-numeric: tabular-nums;
-
-      &.today {
-        background: rgba(170, 150, 255, 0.35);
-        color: #fff;
-        font-weight: 700;
-        box-shadow: 0 0 12px rgba(170, 150, 255, 0.4);
-      }
-    }
-  }
-}
-
 /* ===== 跳转（小玻璃卡片） ===== */
 .links {
   display: flex;

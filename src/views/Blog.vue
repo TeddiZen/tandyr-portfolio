@@ -1,50 +1,648 @@
 <template>
-  <div class="page">
-    <div class="panel">
-      <div class="icon">✍️</div>
-      <h1>博客</h1>
-      <p>这里将记录我的思考与分享，敬请期待。</p>
+  <div class="blog">
+    <!-- ===== 页头：约占半屏 ===== -->
+    <header class="hero">
+      <div class="hero-panel">
+        <h1>我的博客</h1>
+        <p>
+          这里记录我在前端开发、界面设计与日常学习中的思考与实践。<br />
+          愿每一篇文章，都是一次与你的交流。
+        </p>
+      </div>
+    </header>
+
+    <!-- ===== 主体：左栏 / 文章列表 / 右栏 ===== -->
+    <div class="layout">
+      <!-- 左侧边栏 -->
+      <aside class="sidebar left">
+        <!-- 个人信息 -->
+        <section class="card profile-card">
+          <!-- 圆形液态玻璃头像：替换成你的头像 <img src="..." alt="头像" /> -->
+          <div class="avatar">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </div>
+          <h2 class="site-name">Tandyr</h2>
+          <p class="bio">热爱创造 · 前端开发 · 终身学习</p>
+
+          <div class="socials">
+            <a
+              class="social"
+              href="https://github.com/TeddiZen"
+              target="_blank"
+              rel="noopener"
+              title="GitHub"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
+                />
+              </svg>
+            </a>
+            <a class="social" href="mailto:your@email.com" title="邮箱">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+            </a>
+            <a class="social" href="#" title="微博">微</a>
+            <a class="social" href="#" title="知乎">知</a>
+            <a class="social" href="#" title="Bilibili">B</a>
+          </div>
+        </section>
+
+        <!-- 公告 -->
+        <section class="card side-card">
+          <h3 class="card-title">公告</h3>
+          <p class="notice-text">
+            博客仍在持续建设中，文章会不定期更新。欢迎通过 GitHub 或邮件与我交流。
+          </p>
+          <router-link class="announce-btn" to="/about">了解更多</router-link>
+        </section>
+
+        <!-- 分类 -->
+        <section class="card side-card">
+          <h3 class="card-title">分类</h3>
+          <ul class="cat-list">
+            <li v-for="c in categories" :key="c.id">
+              <span class="cat-name">{{ c.name }}</span>
+              <span class="cat-count">{{ c.count }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 标签 -->
+        <section class="card side-card">
+          <h3 class="card-title">标签</h3>
+          <div class="tag-cloud">
+            <span v-for="t in tags" :key="t.id" class="tag">{{ t.name }}</span>
+          </div>
+        </section>
+      </aside>
+
+      <!-- 中间主区域：文章列表 -->
+      <main class="main">
+        <div v-if="loading" class="card state-card">加载中…</div>
+        <div v-else-if="!sortedPosts.length" class="card state-card">暂无文章</div>
+
+        <template v-else>
+        <article v-for="post in sortedPosts" :key="post.id" class="card post-card">
+          <!-- 封面（为空显示占位图） -->
+          <div class="cover">
+            <img v-if="post.cover" :src="post.cover" :alt="post.title" loading="lazy" />
+            <div v-else class="cover-ph">
+              {{ post.category ? post.category.name : '未分类' }}
+            </div>
+          </div>
+
+          <div class="post-body">
+            <h2 class="post-title">
+              <span v-if="post.pinned" class="pin">置顶</span>
+              {{ post.title }}
+            </h2>
+
+            <p class="post-desc">{{ post.description || '暂无摘要' }}</p>
+
+            <div class="post-tags">
+              <span v-if="post.category" class="pill cat">{{ post.category.name }}</span>
+              <span v-for="s in post.techStack" :key="'s-' + s" class="pill tech">{{ s }}</span>
+              <span v-for="t in post.tags" :key="'t-' + t.id" class="pill">{{ t.name }}</span>
+            </div>
+
+            <div class="post-dates">
+              <span>发布于 {{ post.publishedAt || '—' }}</span>
+              <span>最后更新于 {{ post.updatedAt || '—' }}</span>
+            </div>
+          </div>
+        </article>
+        </template>
+      </main>
+
+      <!-- 右侧边栏 -->
+      <aside class="sidebar right">
+        <!-- 最新动态 -->
+        <section class="card side-card">
+          <h3 class="card-title">最新动态</h3>
+          <ul class="update-list">
+            <li v-for="u in latestUpdates" :key="u.id">
+              <span class="dot"></span>
+              <span class="u-title">{{ u.title }}</span>
+              <span class="u-date">{{ u.updatedAt }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 日历 -->
+        <CalendarCard />
+      </aside>
     </div>
   </div>
 </template>
 
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { fetchPosts } from '../api/blog'
+import CalendarCard from '../components/CalendarCard.vue'
+
+const posts = ref([])
+const loading = ref(true)
+
+onMounted(async () => {
+  try {
+    const res = await fetchPosts()
+    posts.value = res.code === 0 ? res.data.list : []
+  } finally {
+    loading.value = false
+  }
+})
+
+// 置顶优先，其余按发布时间倒序
+const sortedPosts = computed(() =>
+  [...posts.value].sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
+    return (b.publishedAt || '').localeCompare(a.publishedAt || '')
+  })
+)
+
+// 分类及文章数量（含"未分类"）
+const categories = computed(() => {
+  const map = new Map()
+  let uncategorized = 0
+  for (const p of posts.value) {
+    if (!p.category) {
+      uncategorized++
+      continue
+    }
+    const key = p.category.id
+    if (!map.has(key)) map.set(key, { ...p.category, count: 0 })
+    map.get(key).count++
+  }
+  const list = [...map.values()]
+  if (uncategorized) list.push({ id: 'uncategorized', name: '未分类', count: uncategorized })
+  return list
+})
+
+// 去重标签
+const tags = computed(() => {
+  const map = new Map()
+  for (const p of posts.value) {
+    for (const t of p.tags || []) {
+      if (!map.has(t.id)) map.set(t.id, t)
+    }
+  }
+  return [...map.values()]
+})
+
+// 最新动态：按更新时间取前 4 条
+const latestUpdates = computed(() =>
+  [...posts.value]
+    .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))
+    .slice(0, 4)
+)
+</script>
+
 <style scoped lang="less">
 @import '../assets/css/glass.less';
 
-.page {
+.blog {
   min-height: 100vh;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 96px 24px 48px;
+}
+
+/* ===== 页头：约占半屏 ===== */
+.hero {
+  min-height: 50vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 96px 24px 24px;
+  padding: 0 0 48px;
 }
 
-.panel {
-  .glass(28px);
-  width: min(92vw, 420px);
-  padding: 56px 40px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
+.hero-panel {
+  .glass(32px);
+  width: min(100%, 760px);
+  padding: 56px 48px;
   text-align: center;
-  border-color: rgba(255, 255, 255, 0.12);
-
-  .icon {
-    font-size: 44px;
-    line-height: 1;
-  }
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #fff;
 
   h1 {
-    font-size: 28px;
-    letter-spacing: 3px;
-    color: #fff;
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: 8px;
   }
 
   p {
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.6);
+    margin-top: 18px;
+    font-size: 15px;
+    line-height: 1.9;
     letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+}
+
+/* ===== 三栏布局 ===== */
+.layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 280px;
+  grid-template-areas: 'left main right';
+  gap: 20px;
+  align-items: start;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.left {
+  grid-area: left;
+}
+
+.main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.right {
+  grid-area: right;
+}
+
+/* ===== 通用玻璃卡片 ===== */
+.card {
+  .glass(20px);
+  padding: 20px;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  min-width: 0;
+}
+
+.card-title {
+  margin-bottom: 14px;
+  padding-left: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #fff;
+  border-left: 3px solid rgba(170, 150, 255, 0.7);
+}
+
+/* ===== 左栏：个人信息 ===== */
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  .avatar {
+    .glass(50%);
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.9);
+    border-color: rgba(255, 255, 255, 0.25);
+
+    svg {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .site-name {
+    margin-top: 16px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .bio {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .socials {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+}
+
+.social {
+  .glass-chip(12px);
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ===== 左栏：公告 / 分类 / 标签 ===== */
+.notice-text {
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.announce-btn {
+  .glass-chip(12px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  padding: 10px 22px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.cat-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    .glass-chip(10px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    font-size: 13px;
+
+    .cat-name {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .cat-count {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+  }
+}
+
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .tag {
+    .glass-chip(999px);
+    padding: 5px 12px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+/* ===== 中间：文章卡片 ===== */
+.post-card {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px;
+}
+
+.cover {
+  border-radius: 14px;
+  overflow: hidden;
+  min-height: 120px;
+  background: linear-gradient(135deg, rgba(170, 150, 255, 0.22), rgba(111, 140, 255, 0.1));
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cover-ph {
+    width: 100%;
+    height: 100%;
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.45);
+  }
+}
+
+.post-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+
+  .post-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #fff;
+    overflow-wrap: anywhere;
+
+    .pin {
+      .glass-chip(6px);
+      flex: none;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #d9d0ff;
+      background: rgba(170, 150, 255, 0.3);
+    }
+  }
+
+  .post-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.62);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .pill {
+      .glass-chip(999px);
+      padding: 4px 10px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+
+      &.cat {
+        color: #d9d0ff;
+        background: rgba(170, 150, 255, 0.18);
+      }
+
+      &.tech {
+        color: #a9d4ff;
+        background: rgba(120, 180, 255, 0.14);
+      }
+    }
+  }
+
+  .post-dates {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.5px;
+  }
+}
+
+/* 加载 / 空状态 */
+.state-card {
+  padding: 40px 20px;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ===== 右栏：最新动态 ===== */
+.update-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: rgba(170, 150, 255, 0.9);
+    box-shadow: 0 0 8px rgba(170, 150, 255, 0.7);
+  }
+
+  .u-title {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.82);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .u-date {
+    flex: none;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.45);
+  }
+}
+
+/* ===== 响应式：grid 结构随宽度收缩，手机端只留主区域 ===== */
+@media (max-width: 1200px) {
+  .layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-areas: 'left main';
+  }
+
+  .right {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .blog {
+    padding: 88px 16px 40px;
+  }
+
+  .hero-panel {
+    padding: 40px 24px;
+
+    h1 {
+      font-size: 32px;
+      letter-spacing: 4px;
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'main';
+  }
+
+  .left,
+  .right {
+    display: none;
+  }
+
+  .post-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cover {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
   }
 }
 </style>
