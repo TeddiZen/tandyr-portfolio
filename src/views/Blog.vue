@@ -188,6 +188,7 @@ const sortedPosts = computed(() =>
 )
 
 // 分类及文章数量（含"未分类"）
+// TODO: 之后分页查询时，需要在 API 中返回分类数量
 const categories = computed(() => {
   const map = new Map()
   let uncategorized = 0
