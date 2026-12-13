@@ -121,7 +121,7 @@
           <div class="post-body">
             <h2 class="post-title">
               <span v-if="post.pinned" class="pin">置顶</span>
-              {{ post.title }}
+              <span class="title-text">{{ post.title }}</span>
             </h2>
 
             <p class="post-desc">{{ post.description || '暂无摘要' }}</p>
@@ -442,16 +442,25 @@ const latestUpdates = computed(() =>
 
 /* ===== 中间：文章卡片 ===== */
 .post-card {
+  --card-h: 220px;
+  --card-pad: 18px;
   display: grid;
-  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  /* 封面固定 4:3：宽度由卡片内高反推 = (内高) × 4 / 3 */
+  grid-template-columns:
+    calc((var(--card-h) - var(--card-pad) * 2 - 2px) * 4 / 3)
+    minmax(0, 1fr);
   gap: 18px;
-  padding: 18px;
+  padding: var(--card-pad);
+  /* 固定高度：1 行标题 + 2 行摘要 + 2 行标签 + 1 行日期，超出隐藏 */
+  height: var(--card-h);
+  overflow: hidden;
 }
 
 .cover {
   border-radius: 14px;
   overflow: hidden;
-  min-height: 120px;
+  width: 100%;
+  height: 100%;
   background: linear-gradient(135deg, rgba(170, 150, 255, 0.22), rgba(111, 140, 255, 0.1));
 
   img {
@@ -464,7 +473,6 @@ const latestUpdates = computed(() =>
   .cover-ph {
     width: 100%;
     height: 100%;
-    min-height: 120px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -478,18 +486,19 @@ const latestUpdates = computed(() =>
   display: flex;
   flex-direction: column;
   gap: 10px;
+  height: 100%;
   min-width: 0;
+  overflow: hidden;
 
   .post-title {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    min-width: 0;
     font-size: 18px;
     font-weight: 600;
     line-height: 1.5;
     color: #fff;
-    overflow-wrap: anywhere;
 
     .pin {
       .glass-chip(6px);
@@ -500,6 +509,13 @@ const latestUpdates = computed(() =>
       letter-spacing: 1px;
       color: #d9d0ff;
       background: rgba(170, 150, 255, 0.3);
+    }
+
+    .title-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 
@@ -516,7 +532,11 @@ const latestUpdates = computed(() =>
   .post-tags {
     display: flex;
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: 8px;
+    /* 最多显示两行标签，超出隐藏 */
+    max-height: 56px;
+    overflow: hidden;
 
     .pill {
       .glass-chip(999px);
@@ -539,11 +559,19 @@ const latestUpdates = computed(() =>
   .post-dates {
     margin-top: auto;
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
+    flex-wrap: nowrap;
+    gap: 16px;
     font-size: 12px;
     color: rgba(255, 255, 255, 0.45);
     letter-spacing: 0.5px;
+    overflow: hidden;
+
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 }
 
@@ -607,6 +635,11 @@ const latestUpdates = computed(() =>
   .right {
     display: none;
   }
+
+  /* 两栏时适当缩小卡片高度，给 4:3 封面留出正文宽度 */
+  .post-card {
+    --card-h: 200px;
+  }
 }
 
 @media (max-width: 860px) {
@@ -639,11 +672,13 @@ const latestUpdates = computed(() =>
 
   .post-card {
     grid-template-columns: minmax(0, 1fr);
+    /* 手机端封面改为整宽堆叠，固定高度不足以容纳，改为自适应 */
+    height: auto;
   }
 
   .cover {
-    min-height: 0;
-    aspect-ratio: 16 / 9;
+    height: auto;
+    aspect-ratio: 4 / 3;
   }
 }
 </style>
