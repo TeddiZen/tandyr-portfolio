@@ -104,7 +104,7 @@
       </aside>
 
       <!-- 中间主区域：文章列表 -->
-      <main class="main">
+      <main ref="mainRef" class="main">
         <div v-if="loading" class="card state-card">加载中…</div>
         <div v-else-if="!sortedPosts.length" class="card state-card">暂无文章</div>
 
@@ -139,6 +139,37 @@
           </div>
         </article>
         </template>
+
+        <!-- 分页 -->
+        <nav v-if="!loading && pagination.totalPages > 1" class="pagination" aria-label="分页">
+          <button
+            class="page-btn"
+            type="button"
+            :disabled="page <= 1"
+            aria-label="上一页"
+            @click="goPage(page - 1)"
+          >‹</button>
+
+          <template v-for="(item, i) in visiblePages" :key="i">
+            <span v-if="item === '...'" class="page-dots">…</span>
+            <button
+              v-else
+              class="page-btn"
+              type="button"
+              :class="{ active: item === page }"
+              :aria-current="item === page ? 'page' : undefined"
+              @click="goPage(item)"
+            >{{ item }}</button>
+          </template>
+
+          <button
+            class="page-btn"
+            type="button"
+            :disabled="page >= pagination.totalPages"
+            aria-label="下一页"
+            @click="goPage(page + 1)"
+          >›</button>
+        </nav>
       </main>
 
       <!-- 右侧边栏 -->
@@ -167,16 +198,62 @@ import { ref, computed, onMounted } from 'vue'
 import { fetchPosts } from '../api/blog'
 import CalendarCard from '../components/CalendarCard.vue'
 
+const PAGE_SIZE = 10
+
 const posts = ref([])
 const loading = ref(true)
+const page = ref(1)
+const pagination = ref({ page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 1 })
+const mainRef = ref(null)
 
-onMounted(async () => {
+async function loadPosts(p = 1) {
+  loading.value = true
   try {
-    const res = await fetchPosts()
-    posts.value = res.code === 0 ? res.data.list : []
+    const res = await fetchPosts({ page: p, pageSize: PAGE_SIZE })
+    if (res.code === 0) {
+      posts.value = res.data.list
+      pagination.value = res.data.pagination
+      page.value = res.data.pagination.page
+    } else {
+      posts.value = []
+    }
   } finally {
     loading.value = false
   }
+}
+
+onMounted(() => loadPosts(1))
+
+function goPage(p) {
+  const total = pagination.value.totalPages
+  if (loading.value || p < 1 || p > total || p === page.value) return
+  loadPosts(p).then(() => {
+    mainRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+}
+
+// 页码展示：最多 5 个，居中跟随当前页；两侧多余页用省略号占位
+const visiblePages = computed(() => {
+  const total = pagination.value.totalPages
+  const cur = page.value
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1)
+
+  let start = cur - 2
+  let end = cur + 2
+  if (start < 1) {
+    start = 1
+    end = 5
+  }
+  if (end > total) {
+    end = total
+    start = total - 4
+  }
+
+  const pages = []
+  if (start > 1) pages.push('...')
+  for (let i = start; i <= end; i++) pages.push(i)
+  if (end < total) pages.push('...')
+  return pages
 })
 
 // 置顶优先，其余按发布时间倒序
@@ -293,6 +370,7 @@ const latestUpdates = computed(() =>
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+  scroll-margin-top: 96px;
 }
 
 .right {
@@ -573,6 +651,53 @@ const latestUpdates = computed(() =>
       white-space: nowrap;
     }
   }
+}
+
+/* ===== 分页 ===== */
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 0 4px;
+}
+
+.page-btn {
+  .glass-chip(10px);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.82);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+
+  &.active {
+    color: #fff;
+    font-weight: 700;
+    background: rgba(170, 150, 255, 0.35);
+    box-shadow: 0 0 12px rgba(170, 150, 255, 0.35);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.page-dots {
+  width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
 }
 
 /* 加载 / 空状态 */
