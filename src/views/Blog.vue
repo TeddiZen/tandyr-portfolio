@@ -106,10 +106,10 @@
       <!-- 中间主区域：文章列表 -->
       <main ref="mainRef" class="main">
         <div v-if="loading" class="card state-card">加载中…</div>
-        <div v-else-if="!sortedPosts.length" class="card state-card">暂无文章</div>
+        <div v-else-if="!posts.length" class="card state-card">暂无文章</div>
 
         <template v-else>
-        <article v-for="post in sortedPosts" :key="post.id" class="card post-card">
+        <article v-for="post in posts" :key="post.id" class="card post-card">
           <!-- 封面（为空显示占位图） -->
           <div class="cover">
             <img v-if="post.cover" :src="post.cover" :alt="post.title" loading="lazy" />
@@ -120,7 +120,6 @@
 
           <div class="post-body">
             <h2 class="post-title">
-              <span v-if="post.pinned" class="pin">置顶</span>
               <span class="title-text">{{ post.title }}</span>
             </h2>
 
@@ -141,7 +140,7 @@
         </template>
 
         <!-- 分页 -->
-        <nav v-if="!loading && pagination.totalPages > 1" class="pagination" aria-label="分页">
+        <nav v-if="!loading" class="pagination" aria-label="分页">
           <button
             class="page-btn page-nav"
             type="button"
@@ -277,14 +276,6 @@ const visiblePages = computed(() => {
   if (end < total) pages.push('...')
   return pages
 })
-
-// 置顶优先，其余按发布时间倒序
-const sortedPosts = computed(() =>
-  [...posts.value].sort((a, b) => {
-    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
-    return (b.publishedAt || '').localeCompare(a.publishedAt || '')
-  })
-)
 
 // 分类及文章数量（含"未分类"）
 // TODO: 之后分页查询时，需要在 API 中返回分类数量
@@ -542,7 +533,7 @@ const latestUpdates = computed(() =>
 
 /* ===== 中间：文章卡片 ===== */
 .post-card {
-  --card-h: 220px;
+  --card-h: 190px;
   --card-pad: 18px;
   display: grid;
   /* 封面固定 4:3：宽度由卡片内高反推 = (内高) × 4 / 3 */
@@ -551,7 +542,7 @@ const latestUpdates = computed(() =>
     minmax(0, 1fr);
   gap: 18px;
   padding: var(--card-pad);
-  /* 固定高度：1 行标题 + 2 行摘要 + 2 行标签 + 1 行日期，超出隐藏 */
+  /* 固定高度：1 行标题 + 2 行摘要 + 1 行标签 + 1 行日期，超出隐藏 */
   height: var(--card-h);
   overflow: hidden;
 }
@@ -600,17 +591,6 @@ const latestUpdates = computed(() =>
     line-height: 1.5;
     color: var(--text-strong);
 
-    .pin {
-      .glass-chip(6px);
-      flex: none;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 1px;
-      color: var(--text-accent);
-      background: var(--accent-pin-bg);
-    }
-
     .title-text {
       min-width: 0;
       overflow: hidden;
@@ -634,8 +614,8 @@ const latestUpdates = computed(() =>
     flex-wrap: wrap;
     align-content: flex-start;
     gap: 8px;
-    /* 最多显示两行标签，超出隐藏 */
-    max-height: 56px;
+    /* 最多显示一行标签，超出隐藏 */
+    max-height: 26px;
     overflow: hidden;
 
     .pill {
@@ -812,7 +792,7 @@ const latestUpdates = computed(() =>
 
   /* 两栏时适当缩小卡片高度，给 4:3 封面留出正文宽度 */
   .post-card {
-    --card-h: 200px;
+    --card-h: 170px;
   }
 }
 

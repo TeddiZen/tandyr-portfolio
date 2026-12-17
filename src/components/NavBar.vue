@@ -5,10 +5,17 @@
       <router-link to="/" class="brand" @click="open = false">Tandyr</router-link>
 
       <!-- 桌面端横向导航 -->
-      <div class="links">
+      <div ref="linksRef" class="links">
+        <!-- 滑动高光：跟随当前激活的导航项移动 -->
+        <span
+          class="link-indicator"
+          :class="{ ready: indicatorReady }"
+          :style="indicatorStyle"
+        ></span>
         <router-link
-          v-for="item in items"
+          v-for="(item, i) in items"
           :key="item.path"
+          :ref="(el) => setLinkRef(el, i)"
           :to="item.path"
           class="link"
           exact-active-class="active"
@@ -60,7 +67,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
 
 const items = [
   { path: '/', label: '首页' },
@@ -70,6 +78,71 @@ const items = [
 ]
 
 const open = ref(false)
+
+// ===== 导航激活高光的滑动动画 =====
+const route = useRoute()
+const linksRef = ref(null)
+const indicatorReady = ref(false)
+const indicatorStyle = ref({})
+const linkEls = []
+let resizeObserver = null
+
+function setLinkRef(el, i) {
+  // router-link 组件实例取 $el，普通元素直接用
+  linkEls[i] = el ? el.$el || el : null
+}
+
+function updateIndicator() {
+  const container = linksRef.value
+  if (!container) return
+
+  const idx = items.findIndex((item) => item.path === route.path)
+  const el = linkEls[idx]
+
+  // 未匹配到路由，或导航处于折叠隐藏状态
+  if (!el || !container.offsetWidth) {
+    indicatorStyle.value = { opacity: 0 }
+    return
+  }
+
+  indicatorStyle.value = {
+    opacity: 1,
+    width: `${el.offsetWidth}px`,
+    height: `${el.offsetHeight}px`,
+    transform: `translate(${el.offsetLeft}px, ${el.offsetTop}px)`,
+  }
+}
+
+watch(
+  () => route.path,
+  async () => {
+    await nextTick()
+    updateIndicator()
+  }
+)
+
+onMounted(async () => {
+  await nextTick()
+  updateIndicator()
+  // 下一帧再开启过渡，避免首次定位时从原点滑入
+  requestAnimationFrame(() => {
+    indicatorReady.value = true
+  })
+
+  // 导航项尺寸变化（窗口缩放、字体加载等）时重新对齐，期间不做动画
+  resizeObserver = new ResizeObserver(() => {
+    indicatorReady.value = false
+    updateIndicator()
+    requestAnimationFrame(() => {
+      indicatorReady.value = true
+    })
+  })
+  if (linksRef.value) resizeObserver.observe(linksRef.value)
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+})
 </script>
 
 <style scoped lang="less">
@@ -110,12 +183,35 @@ const open = ref(false)
   }
 
   .links {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
   }
 
+  /* 激活高光：绝对定位，通过 transform / width 过渡实现滑动 */
+  .link-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 999px;
+    background: var(--accent-active-bg);
+    box-shadow: 0 0 12px var(--accent-active-glow);
+    opacity: 0;
+
+    &.ready {
+      transition:
+        transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+        width 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.2s ease;
+    }
+  }
+
   .link {
+    position: relative;
+    z-index: 1;
     padding: 11px 18px;
     font-size: 14px;
     letter-spacing: 1px;
@@ -123,12 +219,10 @@ const open = ref(false)
     text-decoration: none;
     border-radius: 999px;
     white-space: nowrap;
-    transition: color 0.2s ease, background 0.2s ease;
+    transition: color 0.2s ease;
 
     &.active {
       color: var(--text-strong);
-      background: var(--accent-active-bg);
-      box-shadow: 0 0 12px var(--accent-active-glow);
     }
   }
 
