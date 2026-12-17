@@ -16,6 +16,7 @@ const TWINKLE = 0.18    // 闪烁强度：0 关闭闪烁；越大明暗变化越
 const DENSITY = 6000    // 星星密度分母：数值越小，星星数量越多；越大星星越少
 
 let ctx, W = 0, H = 0, stars = [], raf = 0, last = 0
+let starColor = '#fff'
 let reduced = false
 const target = { x: 0, y: 0 }
 const current = { x: 0, y: 0 }
@@ -62,7 +63,7 @@ function frame(now) {
   current.y += (target.y - current.y) * EASE * dt
 
   ctx.clearRect(0, 0, W, H)
-  ctx.fillStyle = '#fff'
+  ctx.fillStyle = starColor
 
   for (const s of stars) {
     s.x += s.vx * dt
@@ -112,6 +113,9 @@ onMounted(() => {
   const canvas = canvasRef.value
   if (!canvas) return
   ctx = canvas.getContext('2d')
+  starColor =
+    getComputedStyle(document.documentElement).getPropertyValue('--star-color').trim() ||
+    '#fff'
   reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const isTouch = window.matchMedia('(pointer: coarse)').matches
 
@@ -144,11 +148,11 @@ onBeforeUnmount(() => {
   background:
     linear-gradient(
       210deg,
-      rgba(210, 195, 255, 0.14) 0%,
-      rgba(170, 155, 220, 0.05) 18%,
+      var(--star-glow-1) 0%,
+      var(--star-glow-2) 18%,
       transparent 24%
     ),
-    #000000;
+    var(--star-bg);
 
 
   pointer-events: none;

@@ -77,30 +77,33 @@ const open = ref(false)
 
 .navbar {
   position: fixed;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 24px;
+  left: 0;
+  right: 0;
   z-index: 100;
+  padding: 0 150px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-/* 灵动岛胶囊 */
+/* 灵动岛胶囊：拉满可用宽度，内容靠左 */
 .island {
   .glass(999px);
+  width: 100%;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 4px;
-  padding: 6px;
-  border-color: rgba(255, 255, 255, 0.14);
+  padding: 8px;
+  border-color: var(--border-medium);
 
   .brand {
-    padding: 8px 20px 8px 22px;
+    padding: 11px 22px 11px 24px;
     font-size: 15px;
     font-weight: 700;
     letter-spacing: 1px;
-    color: #fff;
+    color: var(--text-strong);
     text-decoration: none;
     border-radius: 999px;
     white-space: nowrap;
@@ -113,19 +116,19 @@ const open = ref(false)
   }
 
   .link {
-    padding: 8px 16px;
+    padding: 11px 18px;
     font-size: 14px;
     letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.72);
+    color: var(--text-2);
     text-decoration: none;
     border-radius: 999px;
     white-space: nowrap;
     transition: color 0.2s ease, background 0.2s ease;
 
     &.active {
-      color: #fff;
-      background: rgba(170, 150, 255, 0.35);
-      box-shadow: 0 0 12px rgba(170, 150, 255, 0.3);
+      color: var(--text-strong);
+      background: var(--accent-active-bg);
+      box-shadow: 0 0 12px var(--accent-active-glow);
     }
   }
 
@@ -133,18 +136,18 @@ const open = ref(false)
     display: none;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border: none;
     background: transparent;
-    color: #fff;
+    color: var(--text-strong);
     cursor: pointer;
     border-radius: 999px;
     padding: 0;
 
     svg {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
     }
   }
 }
@@ -158,21 +161,21 @@ const open = ref(false)
   flex-direction: column;
   gap: 4px;
   min-width: 220px;
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: var(--border-medium);
 
   .drop-item {
     padding: 12px 18px;
     font-size: 15px;
     letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--text-2);
     text-decoration: none;
     border-radius: 14px;
     text-align: center;
     transition: color 0.2s ease, background 0.2s ease;
 
     &.active {
-      color: #fff;
-      background: rgba(170, 150, 255, 0.35);
+      color: var(--text-strong);
+      background: var(--accent-active-bg);
     }
   }
 }
@@ -188,8 +191,17 @@ const open = ref(false)
   transform: translateY(-8px);
 }
 
-/* 移动端：折叠 */
-@media (max-width: 720px) {
+/* 移动端：折叠为自适应小胶囊 */
+@media (max-width: 1024px) {
+  .navbar {
+    padding: 0 16px;
+  }
+
+  .island {
+    width: auto;
+    justify-content: flex-start;
+  }
+
   .island .links {
     display: none;
   }

@@ -28,7 +28,7 @@
   align-items: center;
   gap: 16px;
   text-align: center;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--border-soft);
 
   .icon {
     font-size: 44px;
@@ -38,12 +38,12 @@
   h1 {
     font-size: 28px;
     letter-spacing: 3px;
-    color: #fff;
+    color: var(--text-strong);
   }
 
   p {
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-3);
     letter-spacing: 1px;
   }
 }

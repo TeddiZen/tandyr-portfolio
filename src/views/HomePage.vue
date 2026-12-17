@@ -187,17 +187,17 @@ function nextQuote() {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.92);
-  border-color: rgba(255, 255, 255, 0.25);
+  color: var(--text-1);
+  border-color: var(--border-bright);
   /* 叠加一圈紫色外发光，呼应星空背景，让头像成为视线焦点 */
   box-shadow:
-    inset 2px -2px 1px -1px rgba(255, 255, 255, 0.35),
-    inset -2px 2px 1px -1px rgba(255, 255, 255, 0.7),
-    inset 6px -6px 1px -6px rgba(255, 255, 255, 0.25),
-    inset -6px 6px 1px -6px rgba(255, 255, 255, 0.25),
-    inset 0 0 1px rgba(255, 255, 255, 0.45),
-    0 0 48px rgba(170, 150, 255, 0.35),
-    0 0 120px rgba(130, 110, 255, 0.2);
+    inset 2px -2px 1px -1px var(--glass-highlight-soft),
+    inset -2px 2px 1px -1px var(--glass-highlight-strong),
+    inset 6px -6px 1px -6px var(--glass-highlight-faint),
+    inset -6px 6px 1px -6px var(--glass-highlight-faint),
+    inset 0 0 1px var(--glass-highlight-mid),
+    0 0 48px var(--accent-avatar-glow),
+    0 0 120px var(--accent-avatar-glow-outer);
   transition: transform 0.3s ease;
 
   svg {
@@ -210,12 +210,12 @@ function nextQuote() {
   font-size: 34px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: #fff;
+  color: var(--text-strong);
 }
 
 .signature {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-3);
   letter-spacing: 1px;
 }
 
@@ -234,8 +234,8 @@ function nextQuote() {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.9);
-  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--text-1);
+  border-color: var(--border-soft);
   text-decoration: none;
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
 
@@ -259,19 +259,19 @@ function nextQuote() {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: var(--border-soft);
 
   .time {
     font-size: 44px;
     font-weight: 700;
     letter-spacing: 2px;
     font-variant-numeric: tabular-nums;
-    color: #fff;
+    color: var(--text-strong);
   }
 
   .date {
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.65);
+    color: var(--text-3);
     letter-spacing: 1px;
   }
 }
@@ -293,8 +293,8 @@ function nextQuote() {
   justify-content: center;
   gap: 6px;
   padding: 14px 8px;
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--text-strong);
+  border-color: var(--border-soft);
   font-family: inherit;
   text-decoration: none;
   transition: transform 0.2s ease, background 0.2s ease;
@@ -307,7 +307,7 @@ function nextQuote() {
   .link-label {
     font-size: 13px;
     letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--text-1);
   }
 }
 
@@ -320,8 +320,8 @@ function nextQuote() {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.12);
+  color: var(--text-strong);
+  border-color: var(--border-soft);
   font-family: inherit;
   cursor: pointer;
   transition: background 0.2s ease;
@@ -333,7 +333,7 @@ function nextQuote() {
 
   .quote-hint {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--text-4);
     letter-spacing: 1px;
   }
 }

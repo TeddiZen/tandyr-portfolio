@@ -143,12 +143,23 @@
         <!-- 分页 -->
         <nav v-if="!loading && pagination.totalPages > 1" class="pagination" aria-label="分页">
           <button
-            class="page-btn"
+            class="page-btn page-nav"
             type="button"
             :disabled="page <= 1"
             aria-label="上一页"
             @click="goPage(page - 1)"
-          >‹</button>
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
 
           <template v-for="(item, i) in visiblePages" :key="i">
             <span v-if="item === '...'" class="page-dots">…</span>
@@ -163,12 +174,23 @@
           </template>
 
           <button
-            class="page-btn"
+            class="page-btn page-nav"
             type="button"
             :disabled="page >= pagination.totalPages"
             aria-label="下一页"
             @click="goPage(page + 1)"
-          >›</button>
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
         </nav>
       </main>
 
@@ -232,21 +254,21 @@ function goPage(p) {
   })
 }
 
-// 页码展示：最多 5 个，居中跟随当前页；两侧多余页用省略号占位
+// 页码展示：最多 4 个，跟随当前页滑动；两侧多余页用省略号占位
 const visiblePages = computed(() => {
   const total = pagination.value.totalPages
   const cur = page.value
-  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1)
+  if (total <= 4) return Array.from({ length: total }, (_, i) => i + 1)
 
-  let start = cur - 2
+  let start = cur - 1
   let end = cur + 2
   if (start < 1) {
     start = 1
-    end = 5
+    end = 4
   }
   if (end > total) {
     end = total
-    start = total - 4
+    start = total - 3
   }
 
   const pages = []
@@ -326,8 +348,8 @@ const latestUpdates = computed(() =>
   width: min(100%, 760px);
   padding: 56px 48px;
   text-align: center;
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  border-color: var(--border-medium);
+  color: var(--text-strong);
 
   h1 {
     font-size: 44px;
@@ -340,7 +362,7 @@ const latestUpdates = computed(() =>
     font-size: 15px;
     line-height: 1.9;
     letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.65);
+    color: var(--text-3);
   }
 }
 
@@ -381,8 +403,8 @@ const latestUpdates = computed(() =>
 .card {
   .glass(20px);
   padding: 20px;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  border-color: var(--border-soft);
+  color: var(--text-strong);
   min-width: 0;
 }
 
@@ -392,8 +414,8 @@ const latestUpdates = computed(() =>
   font-size: 15px;
   font-weight: 600;
   letter-spacing: 2px;
-  color: #fff;
-  border-left: 3px solid rgba(170, 150, 255, 0.7);
+  color: var(--text-strong);
+  border-left: 3px solid var(--accent-line);
 }
 
 /* ===== 左栏：个人信息 ===== */
@@ -410,8 +432,8 @@ const latestUpdates = computed(() =>
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(255, 255, 255, 0.9);
-    border-color: rgba(255, 255, 255, 0.25);
+    color: var(--text-1);
+    border-color: var(--border-bright);
 
     svg {
       width: 44px;
@@ -430,7 +452,7 @@ const latestUpdates = computed(() =>
     margin-top: 8px;
     font-size: 13px;
     line-height: 1.7;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--text-3);
   }
 
   .socials {
@@ -449,7 +471,7 @@ const latestUpdates = computed(() =>
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text-1);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -464,7 +486,7 @@ const latestUpdates = computed(() =>
 .notice-text {
   font-size: 13px;
   line-height: 1.8;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--text-3);
 }
 
 .announce-btn {
@@ -476,7 +498,7 @@ const latestUpdates = computed(() =>
   padding: 10px 22px;
   font-size: 13px;
   letter-spacing: 2px;
-  color: #fff;
+  color: var(--text-strong);
   text-decoration: none;
 }
 
@@ -495,12 +517,12 @@ const latestUpdates = computed(() =>
     font-size: 13px;
 
     .cat-name {
-      color: rgba(255, 255, 255, 0.85);
+      color: var(--text-1);
     }
 
     .cat-count {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--text-4);
     }
   }
 }
@@ -514,7 +536,7 @@ const latestUpdates = computed(() =>
     .glass-chip(999px);
     padding: 5px 12px;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--text-2);
   }
 }
 
@@ -539,7 +561,7 @@ const latestUpdates = computed(() =>
   overflow: hidden;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(170, 150, 255, 0.22), rgba(111, 140, 255, 0.1));
+  background: linear-gradient(135deg, var(--accent-cover-from), var(--accent-cover-to));
 
   img {
     display: block;
@@ -556,7 +578,7 @@ const latestUpdates = computed(() =>
     justify-content: center;
     font-size: 13px;
     letter-spacing: 2px;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--text-4);
   }
 }
 
@@ -576,7 +598,7 @@ const latestUpdates = computed(() =>
     font-size: 18px;
     font-weight: 600;
     line-height: 1.5;
-    color: #fff;
+    color: var(--text-strong);
 
     .pin {
       .glass-chip(6px);
@@ -585,8 +607,8 @@ const latestUpdates = computed(() =>
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 1px;
-      color: #d9d0ff;
-      background: rgba(170, 150, 255, 0.3);
+      color: var(--text-accent);
+      background: var(--accent-pin-bg);
     }
 
     .title-text {
@@ -600,7 +622,7 @@ const latestUpdates = computed(() =>
   .post-desc {
     font-size: 13px;
     line-height: 1.7;
-    color: rgba(255, 255, 255, 0.62);
+    color: var(--text-3);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -620,16 +642,16 @@ const latestUpdates = computed(() =>
       .glass-chip(999px);
       padding: 4px 10px;
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.78);
+      color: var(--text-2);
 
       &.cat {
-        color: #d9d0ff;
-        background: rgba(170, 150, 255, 0.18);
+        color: var(--text-accent);
+        background: var(--accent-tag-bg);
       }
 
       &.tech {
-        color: #a9d4ff;
-        background: rgba(120, 180, 255, 0.14);
+        color: var(--text-tech);
+        background: var(--tech-bg);
       }
     }
   }
@@ -640,7 +662,7 @@ const latestUpdates = computed(() =>
     flex-wrap: nowrap;
     gap: 16px;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--text-4);
     letter-spacing: 0.5px;
     overflow: hidden;
 
@@ -659,7 +681,7 @@ const latestUpdates = computed(() =>
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   padding: 8px 0 4px;
 }
 
@@ -674,15 +696,42 @@ const latestUpdates = computed(() =>
   font-family: inherit;
   font-size: 14px;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--text-2);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 
   &.active {
-    color: #fff;
+    color: var(--text-strong);
     font-weight: 700;
-    background: rgba(170, 150, 255, 0.35);
-    box-shadow: 0 0 12px rgba(170, 150, 255, 0.35);
+    background: var(--accent-active-bg);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  /* 上一页 / 下一页：更醒目，并与页码卡片拉开距离 */
+  &.page-nav {
+    width: 44px;
+    height: 44px;
+    color: var(--text-strong);
+    background: var(--accent-soft-bg);
+    border-color: var(--border-strong);
+    box-shadow:
+      inset 1px -1px 1px -1px var(--glass-highlight-mid),
+      inset -1px 1px 1px -1px var(--glass-highlight-bright),
+      0 0 14px var(--accent-active-glow);
+
+    svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+
+    &:first-child {
+      margin-right: 12px;
+    }
+
+    &:last-child {
+      margin-left: 12px;
+    }
   }
 
   &:disabled {
@@ -697,7 +746,7 @@ const latestUpdates = computed(() =>
   align-items: center;
   justify-content: center;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-4);
 }
 
 /* 加载 / 空状态 */
@@ -706,7 +755,7 @@ const latestUpdates = computed(() =>
   text-align: center;
   font-size: 14px;
   letter-spacing: 1px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-3);
 }
 
 /* ===== 右栏：最新动态 ===== */
@@ -729,15 +778,15 @@ const latestUpdates = computed(() =>
     height: 6px;
     margin-top: 7px;
     border-radius: 50%;
-    background: rgba(170, 150, 255, 0.9);
-    box-shadow: 0 0 8px rgba(170, 150, 255, 0.7);
+    background: var(--accent-dot);
+    box-shadow: 0 0 8px var(--accent-dot-glow);
   }
 
   .u-title {
     flex: 1;
     min-width: 0;
     line-height: 1.5;
-    color: rgba(255, 255, 255, 0.82);
+    color: var(--text-2);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -746,7 +795,7 @@ const latestUpdates = computed(() =>
   .u-date {
     flex: none;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--text-4);
   }
 }
 
