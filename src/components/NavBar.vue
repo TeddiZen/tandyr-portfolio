@@ -1,8 +1,8 @@
 <template>
+  <!-- 桌面端：灵动岛胶囊 -->
   <nav class="navbar">
-    <!-- 灵动岛胶囊主体：两端圆、中间长 -->
     <div class="island">
-      <router-link to="/" class="brand" @click="open = false">Tandyr</router-link>
+      <router-link to="/" class="brand">Tandyr</router-link>
 
       <!-- 桌面端横向导航 -->
       <div ref="linksRef" class="links">
@@ -21,49 +21,71 @@
           exact-active-class="active"
         >{{ item.label }}</router-link>
       </div>
+    </div>
+  </nav>
 
-      <!-- 移动端折叠按钮 -->
-      <button
-        class="toggle"
-        type="button"
-        :aria-expanded="open"
-        aria-label="展开导航"
-        @click="open = !open"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
+  <!-- 移动端：只保留一个打开菜单的按钮 -->
+  <button
+    class="menu-btn"
+    type="button"
+    :aria-expanded="open"
+    aria-label="打开菜单"
+    @click="open = true"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
+      <line x1="4" y1="7" x2="20" y2="7" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="17" x2="20" y2="17" />
+    </svg>
+  </button>
+
+  <!-- 移动端遮罩 -->
+  <transition name="mask">
+    <div v-if="open" class="drawer-mask" @click="open = false"></div>
+  </transition>
+
+  <!-- 移动端侧边栏（非玻璃，纯色底） -->
+  <transition name="drawer">
+    <aside v-if="open" class="drawer" aria-label="导航菜单">
+      <div class="drawer-head">
+        <router-link to="/" class="drawer-brand" @click="open = false">Tandyr</router-link>
+        <button
+          class="drawer-close"
+          type="button"
+          aria-label="关闭菜单"
+          @click="open = false"
         >
-          <g v-if="!open">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-          </g>
-          <g v-else>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
             <line x1="6" y1="6" x2="18" y2="18" />
             <line x1="18" y1="6" x2="6" y2="18" />
-          </g>
-        </svg>
-      </button>
-    </div>
+          </svg>
+        </button>
+      </div>
 
-    <!-- 移动端展开菜单（玻璃浮层） -->
-    <transition name="drop">
-      <div v-if="open" class="dropdown">
+      <div class="drawer-links">
         <router-link
           v-for="item in items"
           :key="item.path"
           :to="item.path"
-          class="drop-item"
+          class="drawer-link"
           exact-active-class="active"
           @click="open = false"
         >{{ item.label }}</router-link>
       </div>
-    </transition>
-  </nav>
+    </aside>
+  </transition>
 </template>
 
 <script setup>
@@ -77,7 +99,17 @@ const items = [
   { path: '/about', label: '关于我' },
 ]
 
+// 移动端侧边栏开关
 const open = ref(false)
+
+// 打开侧边栏时锁定页面滚动
+watch(open, (val) => {
+  document.body.style.overflow = val ? 'hidden' : ''
+})
+
+function onKeydown(e) {
+  if (e.key === 'Escape') open.value = false
+}
 
 // ===== 导航激活高光的滑动动画 =====
 const route = useRoute()
@@ -116,9 +148,11 @@ function updateIndicator() {
 watch(
   () => route.path,
   async () => {
+    open.value = false
     await nextTick()
     updateIndicator()
-  }
+  },
+  { immediate: true }
 )
 
 onMounted(async () => {
@@ -138,10 +172,14 @@ onMounted(async () => {
     })
   })
   if (linksRef.value) resizeObserver.observe(linksRef.value)
+
+  window.addEventListener('keydown', onKeydown)
 })
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
+  window.removeEventListener('keydown', onKeydown)
+  document.body.style.overflow = ''
 })
 </script>
 
@@ -225,46 +263,106 @@ onBeforeUnmount(() => {
       color: var(--text-strong);
     }
   }
+}
 
-  .toggle {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: none;
-    background: transparent;
-    color: var(--text-strong);
-    cursor: pointer;
-    border-radius: 999px;
-    padding: 0;
+/* ===== 移动端菜单按钮（默认隐藏，≤1024px 显示） ===== */
+.menu-btn {
+  .glass(14px);
+  display: none;
+  position: fixed;
+  top: 24px;
+  left: 16px;
+  z-index: 100;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-color: var(--border-medium);
+  color: var(--text-strong);
+  font-family: inherit;
+  cursor: pointer;
 
-    svg {
-      width: 24px;
-      height: 24px;
-    }
+  svg {
+    display: block;
+    width: 24px;
+    height: 24px;
   }
 }
 
-/* 展开菜单（玻璃浮层） */
-.dropdown {
-  .glass(24px);
-  margin-top: 10px;
-  padding: 10px;
+/* ===== 移动端侧边栏（纯色底，非玻璃） ===== */
+.drawer-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: var(--bg-mask);
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 110;
+  width: min(78vw, 300px);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 220px;
-  border-color: var(--border-medium);
+  gap: 24px;
+  padding: 20px 16px;
+  background: var(--bg-drawer);
+  border-right: 1px solid var(--border-soft);
+  color: var(--text-strong);
+  overflow-y: auto;
 
-  .drop-item {
-    padding: 12px 18px;
-    font-size: 15px;
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px 0 8px;
+  }
+
+  .drawer-brand {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-strong);
+    text-decoration: none;
+  }
+
+  .drawer-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    border-radius: 10px;
+    cursor: pointer;
+
+    svg {
+      display: block;
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .drawer-link {
+    display: block;
+    padding: 14px 16px;
+    font-size: 16px;
     letter-spacing: 1px;
     color: var(--text-2);
     text-decoration: none;
-    border-radius: 14px;
-    text-align: center;
+    border-radius: 12px;
     transition: color 0.2s ease, background 0.2s ease;
 
     &.active {
@@ -274,32 +372,42 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 展开动画 */
-.drop-enter-active,
-.drop-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
+/* 遮罩淡入淡出 */
+.mask-enter-active,
+.mask-leave-active {
+  transition: opacity 0.25s ease;
 }
-.drop-enter-from,
-.drop-leave-to {
+.mask-enter-from,
+.mask-leave-to {
   opacity: 0;
-  transform: translateY(-8px);
 }
 
-/* 移动端：折叠为自适应小胶囊 */
-@media (max-width: 1024px) {
-  .navbar {
-    padding: 0 16px;
-  }
+/* 侧边栏从左侧滑入滑出 */
+.drawer-enter-active,
+.drawer-leave-active {
+  transition: transform 0.28s ease;
+}
+.drawer-enter-from,
+.drawer-leave-to {
+  transform: translateX(-100%);
+}
 
-  .island {
-    width: auto;
-    justify-content: flex-start;
-  }
-
-  .island .links {
+/* 桌面端不显示移动端组件 */
+@media (min-width: 1025px) {
+  .menu-btn,
+  .drawer-mask,
+  .drawer {
     display: none;
   }
-  .island .toggle {
+}
+
+/* 移动端：隐藏桌面胶囊，只显示菜单按钮 */
+@media (max-width: 1024px) {
+  .navbar {
+    display: none;
+  }
+
+  .menu-btn {
     display: flex;
   }
 }

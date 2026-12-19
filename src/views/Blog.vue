@@ -109,7 +109,12 @@
         <div v-else-if="!posts.length" class="card state-card">暂无文章</div>
 
         <template v-else>
-        <article v-for="post in posts" :key="post.id" class="card post-card">
+        <article
+          v-for="(post, i) in posts"
+          :key="post.id"
+          class="card post-card"
+          :style="{ '--i': i }"
+        >
           <!-- 封面（为空显示占位图） -->
           <div class="cover">
             <img v-if="post.cover" :src="post.cover" :alt="post.title" loading="lazy" />
@@ -211,11 +216,32 @@
         <CalendarCard />
       </aside>
     </div>
+
+    <!-- 返回顶部（第一张文章卡接近导航栏时渐显） -->
+    <button
+      class="back-top"
+      :class="{ show: showBackTop }"
+      type="button"
+      aria-label="返回顶部"
+      @click="scrollToTop"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12 19V5" />
+        <polyline points="5 12 12 5 19 12" />
+      </svg>
+    </button>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { fetchPosts } from '../api/blog'
 import CalendarCard from '../components/CalendarCard.vue'
 
@@ -240,10 +266,39 @@ async function loadPosts(p = 1) {
     }
   } finally {
     loading.value = false
+    nextTick(updateBackTop)
   }
 }
 
-onMounted(() => loadPosts(1))
+// ===== 返回顶部 =====
+const showBackTop = ref(false)
+
+function updateBackTop() {
+  const firstCard = mainRef.value?.querySelector('.post-card')
+  if (!firstCard) {
+    showBackTop.value = false
+    return
+  }
+  const nav = document.querySelector('.navbar')
+  const navBottom = nav ? nav.getBoundingClientRect().bottom : 92
+  // 第一张文章卡顶部接近导航栏底部时显示
+  showBackTop.value = firstCard.getBoundingClientRect().top <= navBottom + 60
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', updateBackTop, { passive: true })
+  window.addEventListener('resize', updateBackTop)
+  loadPosts(1)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateBackTop)
+  window.removeEventListener('resize', updateBackTop)
+})
 
 function goPage(p) {
   const total = pagination.value.totalPages
@@ -341,6 +396,7 @@ const latestUpdates = computed(() =>
   text-align: center;
   border-color: var(--border-medium);
   color: var(--text-strong);
+  animation: card-in 0.45s ease-out both;
 
   h1 {
     font-size: 44px;
@@ -397,6 +453,7 @@ const latestUpdates = computed(() =>
   border-color: var(--border-soft);
   color: var(--text-strong);
   min-width: 0;
+  animation: card-in 0.4s ease-out both;
 }
 
 .card-title {
@@ -545,6 +602,8 @@ const latestUpdates = computed(() =>
   /* 固定高度：1 行标题 + 2 行摘要 + 1 行标签 + 1 行日期，超出隐藏 */
   height: var(--card-h);
   overflow: hidden;
+  /* 逐张错峰入场 */
+  animation-delay: calc(var(--i, 0) * 60ms);
 }
 
 .cover {
@@ -779,6 +838,41 @@ const latestUpdates = computed(() =>
   }
 }
 
+/* ===== 返回顶部 ===== */
+.back-top {
+  .glass(16px);
+  position: fixed;
+  right: 64px;
+  bottom: 128px;
+  z-index: 90;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-color: var(--border-soft);
+  color: var(--text-strong);
+  font-family: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+
+  svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  &.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
 /* ===== 响应式：grid 结构随宽度收缩，手机端只留主区域 ===== */
 @media (max-width: 1200px) {
   .layout {
@@ -791,9 +885,9 @@ const latestUpdates = computed(() =>
   }
 
   /* 两栏时适当缩小卡片高度，给 4:3 封面留出正文宽度 */
-  .post-card {
-    --card-h: 170px;
-  }
+  // .post-card {
+  //   --card-h: 170px;
+  // }
 }
 
 @media (max-width: 860px) {
@@ -833,6 +927,18 @@ const latestUpdates = computed(() =>
   .cover {
     height: auto;
     aspect-ratio: 4 / 3;
+  }
+
+  .back-top {
+    right: 32px;
+    bottom: 64px;
+    width: 46px;
+    height: 46px;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
   }
 }
 </style>

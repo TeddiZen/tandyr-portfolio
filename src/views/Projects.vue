@@ -21,6 +21,7 @@
 
 .panel {
   .glass(28px);
+  animation: card-in 0.45s ease-out both;
   width: min(92vw, 420px);
   padding: 56px 40px;
   display: flex;

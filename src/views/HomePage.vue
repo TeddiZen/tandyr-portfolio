@@ -182,6 +182,7 @@ function nextQuote() {
 /* ===== 左：超大圆形玻璃头像（主视觉） ===== */
 .avatar {
   .glass(50%);
+  animation: card-in 0.45s ease-out both;
   width: 260px;
   height: 260px;
   display: flex;
@@ -253,6 +254,7 @@ function nextQuote() {
 /* ===== 右：时钟（玻璃卡片） ===== */
 .clock {
   .glass(20px);
+  animation: card-in 0.45s ease-out 80ms both;
   width: 100%;
   padding: 28px 20px;
   display: flex;
@@ -282,10 +284,21 @@ function nextQuote() {
   display: flex;
   gap: 12px;
   width: 100%;
+
+  .link:nth-child(1) {
+    animation-delay: 140ms;
+  }
+  .link:nth-child(2) {
+    animation-delay: 200ms;
+  }
+  .link:nth-child(3) {
+    animation-delay: 260ms;
+  }
 }
 
 .link {
   .glass(14px);
+  animation: card-in 0.4s ease-out both;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -314,6 +327,7 @@ function nextQuote() {
 /* ===== 随机一言（玻璃卡片） ===== */
 .quote {
   .glass(16px);
+  animation: card-in 0.45s ease-out 320ms both;
   width: 100%;
   padding: 22px 20px;
   display: flex;
