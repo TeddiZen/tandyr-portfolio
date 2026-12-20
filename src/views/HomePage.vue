@@ -5,17 +5,7 @@
       <section class="col">
         <!-- 超大圆形玻璃头像：替换成你的头像 <img src="..." alt="头像" /> -->
         <div class="avatar">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
+          <img class="avatar-img" src="../assets/avatar.jpg" alt="头像">
         </div>
 
         <h1 class="nickname">Tandyr</h1>
@@ -201,9 +191,9 @@ function nextQuote() {
     0 0 120px var(--accent-avatar-glow-outer);
   transition: transform 0.3s ease;
 
-  svg {
-    width: 120px;
-    height: 120px;
+  .avatar-img {
+    width: 98%;
+    border-radius: 50%;
   }
 }
 

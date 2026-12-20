@@ -19,17 +19,7 @@
         <section class="card profile-card">
           <!-- 圆形液态玻璃头像：替换成你的头像 <img src="..." alt="头像" /> -->
           <div class="avatar">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
+            <img class="avatar-img" src="../assets/avatar.jpg" alt="头像">
           </div>
           <h2 class="site-name">Tandyr</h2>
           <p class="bio">热爱创造 · 前端开发 · 终身学习</p>
@@ -483,9 +473,9 @@ const latestUpdates = computed(() =>
     color: var(--text-1);
     border-color: var(--border-bright);
 
-    svg {
-      width: 44px;
-      height: 44px;
+    .avatar-img {
+      width: 98%;
+      border-radius: 50%;
     }
   }
 
