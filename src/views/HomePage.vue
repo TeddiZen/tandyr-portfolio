@@ -5,7 +5,7 @@
       <section class="col">
         <!-- 超大圆形玻璃头像：替换成你的头像 <img src="..." alt="头像" /> -->
         <div class="avatar">
-          <img class="avatar-img" src="../assets/avatar.jpg" alt="头像">
+          <img class="avatar-img" src="../assets/avatar.webp" alt="头像">
         </div>
 
         <h1 class="nickname">Tandyr</h1>

@@ -19,7 +19,7 @@
         <section class="card profile-card">
           <!-- 圆形液态玻璃头像：替换成你的头像 <img src="..." alt="头像" /> -->
           <div class="avatar">
-            <img class="avatar-img" src="../assets/avatar.jpg" alt="头像">
+            <img class="avatar-img" src="../assets/avatar.webp" alt="头像">
           </div>
           <h2 class="site-name">Tandyr</h2>
           <p class="bio">热爱创造 · 前端开发 · 终身学习</p>
@@ -670,6 +670,7 @@ const latestUpdates = computed(() =>
   /* 固定高度：1 行标题 + 2 行摘要 + 1 行标签 + 1 行日期，超出隐藏 */
   height: var(--card-h);
   overflow: hidden;
+  cursor: pointer;
   /* 逐张错峰入场 */
   animation-delay: calc(var(--i, 0) * 60ms);
 }
