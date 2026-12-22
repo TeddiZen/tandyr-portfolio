@@ -1,6 +1,7 @@
 <template>
   <div class="index">
-    <StarField />
+    <!-- <StarField /> -->
+    <Background />
     <NavBar />
     <router-view />
   </div>
@@ -8,6 +9,7 @@
 
 <script setup>
 import StarField from './components/StarField.vue'
+import Background from './components/Background.vue'
 import NavBar from './components/NavBar.vue'
 
 

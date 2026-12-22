@@ -95,6 +95,30 @@
 
       <!-- 中间主区域：文章列表 -->
       <main ref="mainRef" class="main">
+        <!-- 搜索框 -->
+        <div class="search">
+          <input
+            v-model="keyword"
+            class="search-input"
+            type="search"
+            placeholder="搜索文章…"
+            aria-label="搜索文章"
+          />
+          <button class="search-btn" type="button" aria-label="搜索">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </button>
+        </div>
+
         <div v-if="loading" class="card state-card">加载中…</div>
         <div v-else-if="!posts.length" class="card state-card">暂无文章</div>
 
@@ -238,6 +262,7 @@ import CalendarCard from '../components/CalendarCard.vue'
 const PAGE_SIZE = 10
 
 const posts = ref([])
+const keyword = ref('')
 const loading = ref(true)
 const page = ref(1)
 const pagination = ref({ page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 1 })
@@ -430,6 +455,59 @@ const latestUpdates = computed(() =>
   gap: 20px;
   min-width: 0;
   scroll-margin-top: 96px;
+}
+
+/* ===== 搜索框：整体一个胶囊玻璃，按钮是胶囊内最右侧的圆形区域 ===== */
+.search {
+  margin: 24px 2px;
+  
+  .glass(999px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 24px;
+  border-color: var(--border-soft);
+  animation: card-in 0.4s ease-out both;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 16px;
+  letter-spacing: 1px;
+
+  &::placeholder {
+    color: var(--text-4);
+  }
+}
+
+.search-btn {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-active-bg);
+  box-shadow: 0 0 12px var(--accent-active-glow);
+  color: var(--text-strong);
+  font-family: inherit;
+  cursor: pointer;
+
+  svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
 }
 
 .right {
