@@ -1,7 +1,7 @@
 <template>
   <div class="index">
-    <!-- <StarField /> -->
-    <Background />
+    <StarField />
+    <!-- <Background /> -->
     <NavBar />
     <router-view />
   </div>
